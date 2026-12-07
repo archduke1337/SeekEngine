@@ -1,21 +1,28 @@
-﻿/**
- * Skeleton loading components — Apple-style clean design
+/**
+ * Skeleton loading placeholders — built on HeroUI's Skeleton so the shimmer
+ * animation (and the global `--skeleton-animation` setting) is shared with the
+ * rest of the design system instead of being a bespoke animate-pulse.
  */
 
-export function SkeletonLine({ width = '100%', height = 'h-4', className = '' }: { width?: string; height?: string; className?: string }) {
-  return (
-    <div
-      className={`${height} rounded-full animate-pulse bg-foreground/[0.04] dark:bg-foreground/[0.06] ${className}`}
-      style={{ width }}
-    />
-  )
+import { Skeleton } from '@heroui/react'
+
+export function SkeletonLine({
+  width = '100%',
+  height = 'h-4',
+  className = '',
+}: {
+  width?: string
+  height?: string
+  className?: string
+}) {
+  return <Skeleton className={`${height} rounded-full ${className}`} style={{ width }} />
 }
 
 export function AnswerSkeleton() {
   return (
     <div className="space-y-4 py-2" aria-hidden="true">
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-2 h-2 rounded-full bg-foreground/20 animate-pulse" />
+        <Skeleton className="h-2 w-2 rounded-full" />
         <SkeletonLine width="100px" height="h-3" />
       </div>
       <div className="space-y-3">
@@ -30,12 +37,11 @@ export function AnswerSkeleton() {
 
 export function ResultCardSkeleton() {
   return (
-    <div       className="p-5 rounded-2xl bg-foreground/[0.02]" aria-hidden="true">
+    <div className="rounded-2xl bg-foreground/[0.02] p-5" aria-hidden="true">
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded-full animate-pulse bg-foreground/[0.06]" />
+          <Skeleton className="h-5 w-5 rounded-full" />
           <SkeletonLine width="100px" height="h-3" />
-          <div className="ml-auto w-3.5 h-3.5 rounded-full animate-pulse bg-foreground/[0.04]" />
         </div>
         <SkeletonLine width="85%" height="h-5" />
         <div className="space-y-2">

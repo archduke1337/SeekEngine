@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { checkRateLimit, getClientIP, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
-import { sanitizeSearchQuery } from '@/lib/sanitize'
 import { logger } from '@/lib/logger'
 import { createErrorResponse, Errors } from '@/lib/errors'
 import { validateSearchQuery, validateTimeRange } from '@/lib/validation'
@@ -56,13 +55,11 @@ export async function GET(request: Request) {
 
     const query = validation.query!
 
-    // Sanitize query for external APIs
-    const sanitizedQuery = sanitizeSearchQuery(query)
-    logger.debug('Search query received', { 
-      original: query, 
-      sanitized: sanitizedQuery,
-      ip 
-    })
+    // No sanitizing here: getSearchContext sanitizes once, at the provider
+    // boundary, and keys its cache on this exact query. Sanitizing first made
+    // /api/search and /api/ai/stream cache under different keys for the same
+    // user question, so both ran the full provider fan-out.
+    logger.debug('Search query received', { query, ip })
 
     // Parse optional time filter
     const timeValidation = validateTimeRange(searchParams.get('time'))
@@ -76,13 +73,13 @@ export async function GET(request: Request) {
     const timeRange = timeValidation.timeRange
 
     const { results, provider, cached } = await getSearchContext(
-      sanitizedQuery,
+      query,
       timeRange,
       request.signal
     )
 
     logger.info('Search completed successfully', { 
-      query: sanitizedQuery, 
+      query, 
       resultCount: results.length,
       provider,
       cached,

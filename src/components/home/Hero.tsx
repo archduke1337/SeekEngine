@@ -50,7 +50,7 @@ export default function Hero() {
           transition={{ delay: 0.4, duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
           className="w-16 h-px mt-6 origin-center sm:w-20"
           style={{
-            background: 'linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.3), transparent)',
+            background: 'linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 30%, transparent), transparent)',
           }}
         />
       </motion.div>

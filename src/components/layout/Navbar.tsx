@@ -10,9 +10,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTheme } from 'next-themes'
-import { useState, useId, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, useScroll, useMotionValueEvent, AnimatePresence, useMotionValue } from 'framer-motion'
+import { Button, Modal } from '@heroui/react'
 
 /* ─────────────────────────────────────────────────────────────
    Nav Link Icons — Visual hierarchy for mobile menu
@@ -98,13 +99,9 @@ export default function Navbar() {
   const pathname = usePathname()
   const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
+  // Mobile navigation is a HeroUI Modal: it owns the focus trap, Escape key,
+  // scroll lock and aria-modal semantics that this file used to hand-roll.
   const [mobileOpen, setMobileOpen] = useState(false)
-  const mobileMenuId = useId()
-  const mobileMenuRef = useRef<HTMLDivElement>(null)
-  const hamburgerRef = useRef<HTMLButtonElement>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
-  const navRef = useRef<HTMLElement>(null)
-  const [navHeight, setNavHeight] = useState(72)
 
   // Guard to prevent unnecessary re-renders from scroll events
   const scrolledRef = useRef(false)
@@ -123,14 +120,6 @@ export default function Navbar() {
     scrollProgress.set(Math.min(latest / 120, 1))
   })
 
-  // Measure nav height for dynamic mobile menu positioning
-  useEffect(() => {
-    if (navRef.current) {
-      const height = navRef.current.offsetHeight + 12 // Add padding
-      setNavHeight(height)
-    }
-  }, [])
-
   const navLinks = useMemo((): { label: string; href: string; external?: boolean }[] => [
     { label: 'Engine',    href: '/' },
     { label: 'About',     href: '/about' },
@@ -147,63 +136,14 @@ export default function Navbar() {
     return href === '/' ? pathname === '/' : pathname.startsWith(href)
   }, [pathname])
 
-  // Focus trap for mobile menu
-  const handleMobileMenuKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key !== 'Tab' || !mobileMenuRef.current) return
-    
-    const focusableElements = mobileMenuRef.current.querySelectorAll<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    )
-    const firstElement = focusableElements[0]
-    const lastElement = focusableElements[focusableElements.length - 1]
-
-    if (e.shiftKey) {
-      if (document.activeElement === firstElement) {
-        e.preventDefault()
-        lastElement?.focus()
-      }
-    } else {
-      if (document.activeElement === lastElement) {
-        e.preventDefault()
-        firstElement?.focus()
-      }
-    }
-  }, [])
-
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (mobileOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement
       document.body.style.overflow = 'hidden'
-      // Focus first item after animation
-      const timer = setTimeout(() => {
-        const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>('a, button')
-        firstLink?.focus()
-      }, 100)
-      return () => clearTimeout(timer)
-    } else {
-      document.body.style.overflow = ''
-      previousFocusRef.current?.focus()
-      previousFocusRef.current = null
+      return () => { document.body.style.overflow = '' }
     }
+    return undefined
   }, [mobileOpen])
-
-  // Close mobile menu on Escape key
-  useEffect(() => {
-    const handleEscapeKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileOpen) {
-        e.preventDefault()
-        setMobileOpen(false)
-      }
-    }
-    document.addEventListener('keydown', handleEscapeKey)
-    return () => document.removeEventListener('keydown', handleEscapeKey)
-  }, [mobileOpen])
-
-  // Cleanup body scroll on unmount
-  useEffect(() => {
-    return () => { document.body.style.overflow = '' }
-  }, [])
 
   /* Nav pill — true pill, no edges: ambient shadow only, no border or glow */
   const pillClass = scrolled
@@ -215,7 +155,6 @@ export default function Navbar() {
       <div className="fixed top-0 left-0 right-0 z-50 flex flex-col pointer-events-none">
         <div className="flex justify-center px-4 pt-3 pb-2 sm:px-6 sm:pt-4">
           <motion.nav
-            ref={navRef}
             id="primary-nav"
             aria-label="Primary navigation"
             initial={{ y: -100, opacity: 0 }}
@@ -261,25 +200,25 @@ export default function Navbar() {
             {/* ── Right actions — clean and minimal ── */}
             <div className="flex items-center gap-0.5">
               {/* Keyboard shortcuts hint — opens `?` modal */}
-              <motion.button
-                type="button"
-                onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))}
-                className="hidden sm:flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-foreground/50 transition-[color,background-color,border-color,transform] duration-300 hover:bg-foreground/[0.06] hover:text-foreground active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
+              <Button
+                isIconOnly
+                variant="ghost"
+                size="sm"
+                onPress={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }))}
                 aria-label="Show keyboard shortcuts"
-                whileTap={{ scale: 0.9 }}
+                className="hidden sm:inline-flex"
               >
-                <kbd className="text-[11px] font-medium text-foreground/50 px-1.5 py-0.5 rounded bg-foreground/[0.04]">?</kbd>
-              </motion.button>
+                <kbd className="rounded bg-foreground/[0.06] px-1.5 py-0.5 text-[11px] font-medium">?</kbd>
+              </Button>
 
-              {/* Theme toggle — smooth rotation */}
-              <motion.button
-                type="button"
-                onClick={() => setTheme(isDarkMode ? 'light' : 'dark')}
-                className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-foreground/50 transition-[color,background-color,border-color,transform] duration-300 hover:bg-foreground/[0.06] hover:text-foreground active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
+              {/* Theme toggle */}
+              <Button
+                isIconOnly
+                variant="ghost"
+                size="sm"
+                onPress={() => setTheme(isDarkMode ? 'light' : 'dark')}
                 aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
                 aria-pressed={isDarkMode}
-                whileTap={{ rotate: 180, scale: 0.85 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               >
                 <div className="relative h-4 w-4 overflow-hidden pointer-events-none">
                   <motion.div
@@ -297,18 +236,17 @@ export default function Navbar() {
                     </svg>
                   </motion.div>
                 </div>
-              </motion.button>
+              </Button>
 
-              {/* Mobile hamburger — Apple-style clean */}
-              <motion.button
-                type="button"
-                ref={hamburgerRef}
-                onClick={() => setMobileOpen(o => !o)}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-foreground/50 transition-colors duration-300 hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 sm:hidden"
+              {/* Mobile navigation trigger */}
+              <Button
+                isIconOnly
+                variant="ghost"
+                size="sm"
+                onPress={() => setMobileOpen(o => !o)}
                 aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={mobileOpen}
-                aria-controls={mobileMenuId}
-                whileTap={{ scale: 0.9 }}
+                className="sm:hidden"
               >
                 <motion.svg
                   className="w-[18px] h-[18px]"
@@ -344,108 +282,71 @@ export default function Navbar() {
                     )}
                   </AnimatePresence>
                 </motion.svg>
-              </motion.button>
+              </Button>
             </div>
           </motion.nav>
         </div>
       </div>
 
-      {/* ── Mobile menu overlay — Apple-style sheet ── */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            {/* Backdrop with subtle blur */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-background/40 backdrop-blur-xl sm:hidden"
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-
-            {/* Menu panel — refined Apple sheet style */}
-            <motion.div
-              ref={mobileMenuRef}
-              id={mobileMenuId}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Mobile navigation"
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-              onKeyDown={handleMobileMenuKeyDown}
-               className="fixed left-4 right-4 z-50 rounded-3xl bg-background/90 backdrop-blur-2xl p-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.14)] sm:hidden"
-              style={{ top: navHeight }}
-            >
-              <nav className="flex flex-col gap-0.5" aria-label="Mobile navigation">
-                {navLinks.map((link, i) => {
-                  const isActive = isLinkActive(link.href, link.external)
-                  return (
-                    <motion.div
-                      key={link.label}
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.04, duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-                    >
-                      <Link
-                        href={link.href}
-                        target={link.external ? '_blank' : undefined}
-                        rel={link.external ? 'noopener noreferrer' : undefined}
-                        onClick={() => setMobileOpen(false)}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2 ${
-                          isActive
-                            ? 'bg-foreground/[0.06] text-foreground'
-                            : 'text-foreground/60 hover:text-foreground hover:bg-foreground/[0.04]'
-                        }`}
+      {/* ── Mobile navigation — HeroUI Modal ──
+             React Aria owns the focus trap, Escape handling, scroll lock and
+             aria-modal semantics that this file used to hand-roll. */}
+      <Modal isOpen={mobileOpen} onOpenChange={setMobileOpen}>
+        <Modal.Backdrop variant="blur" className="sm:hidden">
+          <Modal.Container placement="top" size="sm">
+            <Modal.Dialog aria-label="Mobile navigation">
+              <Modal.CloseTrigger />
+              <Modal.Body className="p-1.5">
+                <nav className="flex flex-col gap-0.5" aria-label="Mobile navigation">
+                  {navLinks.map((link, i) => {
+                    const isActive = isLinkActive(link.href, link.external)
+                    return (
+                      <motion.div
+                        key={link.label}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.04, duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
                       >
-                        <span className="text-foreground/30">
-                          {NAV_ICONS[link.label] || null}
-                        </span>
-                        {link.label}
-                        {link.external && (
-                          <svg
-                            className="w-3.5 h-3.5 ml-auto opacity-30"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M7 17L17 7M17 7H7M17 7V17" />
-                          </svg>
-                        )}
-                      </Link>
-                    </motion.div>
-                  )
-                })}
-              </nav>
+                        <Link
+                          href={link.href}
+                          target={link.external ? '_blank' : undefined}
+                          rel={link.external ? 'noopener noreferrer' : undefined}
+                          onClick={() => setMobileOpen(false)}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                            isActive
+                              ? 'bg-foreground/[0.06] text-foreground'
+                              : 'text-muted hover:bg-foreground/[0.04] hover:text-foreground'
+                          }`}
+                        >
+                          <span className="text-muted">{NAV_ICONS[link.label] ?? null}</span>
+                          {link.label}
+                        </Link>
+                      </motion.div>
+                    )
+                  })}
+                </nav>
 
-              {/* Mobile footer — minimal theme toggle */}
-              <div className="mt-1 pt-2 border-t border-foreground/[0.04] px-3 pb-1 flex items-center justify-between">
-                <span className="text-[11px] font-medium text-foreground/30 tracking-wide">
-                  Appearance
-                </span>
-                <motion.button
-                  type="button"
-                  onClick={() => setTheme(isDarkMode ? 'light' : 'dark')}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium text-foreground/50 hover:text-foreground hover:bg-foreground/[0.04] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
-                  aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
-                  aria-pressed={isDarkMode}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  {isDarkMode ? 'Light mode' : 'Dark mode'}
-                </motion.button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+                <div className="mt-1 flex items-center justify-between border-t border-separator px-3 pb-1 pt-2">
+                  <span className="text-[11px] font-medium tracking-wide text-muted">
+                    Appearance
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onPress={() => setTheme(isDarkMode ? 'light' : 'dark')}
+                    aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
+                    aria-pressed={isDarkMode}
+                    className="gap-2 text-[13px]"
+                  >
+                    {isDarkMode ? 'Light mode' : 'Dark mode'}
+                  </Button>
+                </div>
+              </Modal.Body>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
     </>
   )
 }

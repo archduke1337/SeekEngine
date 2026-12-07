@@ -15,6 +15,7 @@ import { useStreamingAnswer, StreamState } from '../../hooks/useStreamingAnswer'
 import type { StreamContextItem } from '../../hooks/useStreamingAnswer'
 import { motion } from 'framer-motion'
 import { AlertCircle, RefreshCw } from 'lucide-react'
+import { Button, Disclosure, Spinner } from '@heroui/react'
 import { Response } from '../ui/response'
 import type { SearchResult } from '../../lib/google-search'
 
@@ -63,65 +64,71 @@ function PhaseIndicator({ phase, sourceCount }: { phase: StreamPhase; sourceCoun
   const stepIndex = phase === 'done' ? steps.length : steps.findIndex((s) => s.key === phase)
 
   return (
-    <div className="mb-3 sm:mb-4 rounded-2xl bg-foreground/[0.02] px-3 py-3 sm:px-4 sm:py-3.5" role="status" aria-live="polite">
-      <div className="flex items-center gap-2.5">
-        {/* Active marker */}
-        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-background shadow-sm shrink-0">
-          {phase === 'done' ? (
-            <svg className="w-2.5 h-2.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          ) : (
-            <div className="flex items-center gap-0.5" aria-hidden="true">
-              <span className="thinking-dot w-1 h-1 rounded-full bg-foreground/60" style={{ animationDelay: '0ms' }} />
-              <span className="thinking-dot w-1 h-1 rounded-full bg-foreground/60" style={{ animationDelay: '150ms' }} />
-              <span className="thinking-dot w-1 h-1 rounded-full bg-foreground/60" style={{ animationDelay: '300ms' }} />
-            </div>
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <p className="text-[11px] sm:text-xs font-semibold text-foreground/70">
-              {STATUS_LABELS[phase]}
-            </p>
-            {phase !== 'done' && sourceCount > 0 && (
-              <span className="text-[10px] sm:text-[11px] font-medium tabular-nums text-foreground/35">
-                {sourceCount} {sourceCount === 1 ? 'source' : 'sources'}
-              </span>
+    <Disclosure defaultExpanded className="mb-3 rounded-xl border border-separator bg-surface-secondary sm:mb-4">
+      <Disclosure.Heading>
+        <Button
+          slot="trigger"
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start gap-2.5 px-3 py-2.5 text-left"
+        >
+          {/* Live status for screen readers — the disclosure body is not a live region */}
+          <span className="sr-only" role="status" aria-live="polite">
+            {STATUS_LABELS[phase]}
+          </span>
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-background shadow-sm">
+            {phase === 'done' ? (
+              <svg className="h-2.5 w-2.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            ) : (
+              <Spinner size="sm" color="current" aria-hidden="true" />
             )}
-          </div>
-          <p className="mt-0.5 text-[11px] sm:text-xs leading-relaxed text-foreground/45">
+          </span>
+          <span className="text-[11px] font-semibold text-foreground/70 sm:text-xs">
+            {STATUS_LABELS[phase]}
+          </span>
+          {phase !== 'done' && sourceCount > 0 && (
+            <span className="text-[10px] font-medium tabular-nums text-muted sm:text-[11px]">
+              {sourceCount} {sourceCount === 1 ? 'source' : 'sources'}
+            </span>
+          )}
+          <Disclosure.Indicator className="ml-auto" />
+        </Button>
+      </Disclosure.Heading>
+      <Disclosure.Content>
+        <Disclosure.Body className="px-3 pb-3 sm:px-4 sm:pb-3.5">
+          <p className="text-[11px] leading-relaxed text-foreground/45 sm:text-xs">
             {STATUS_DETAILS[phase]}
           </p>
-        </div>
-      </div>
 
-      {/* Stepper */}
-      <div className="mt-3 flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
-        {steps.map((s, i) => {
-          const isComplete = i < stepIndex
-          const isActive = i === stepIndex && phase !== 'done'
-          return (
-            <div key={s.key} className="flex items-center gap-1.5 sm:gap-2">
-              <div
-                className={`h-1 flex-1 rounded-full transition-colors duration-500 ${
-                  isComplete || isActive
-                    ? 'bg-foreground/40'
-                    : 'bg-foreground/[0.08]'
-                }`}
-                style={isActive ? { animation: 'pulse 1.6s ease-in-out infinite' } : undefined}
-              />
-              <span className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider ${
-                isComplete || isActive ? 'text-foreground/45' : 'text-foreground/20'
-              }`}>
-                {s.label}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+          {/* Stepper */}
+          <div className="mt-3 flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
+            {steps.map((s, i) => {
+              const isComplete = i < stepIndex
+              const isActive = i === stepIndex && phase !== 'done'
+              return (
+                <div key={s.key} className="flex items-center gap-1.5 sm:gap-2">
+                  <div
+                    className={`h-1 flex-1 rounded-full transition-colors duration-500 ${
+                      isComplete || isActive ? 'bg-foreground/40' : 'bg-foreground/[0.08]'
+                    }`}
+                    style={isActive ? { animation: 'pulse 1.6s ease-in-out infinite' } : undefined}
+                  />
+                  <span
+                    className={`text-[9px] font-medium uppercase tracking-wider sm:text-[10px] ${
+                      isComplete || isActive ? 'text-foreground/45' : 'text-foreground/20'
+                    }`}
+                  >
+                    {s.label}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </Disclosure.Body>
+      </Disclosure.Content>
+    </Disclosure>
   )
 }
 
@@ -247,23 +254,22 @@ export function StreamingAnswer({
             </Response>
 
             <div className="flex items-center justify-end gap-3 mt-4 sm:gap-4 sm:mt-6">
-              <button
-                type="button"
-                onClick={() => {
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={() => {
                   completed.current = false
                   lastStartedRequest.current = null
                   setRunCycle((current) => current + 1)
                   onRegenerate?.()
                   startCurrentStream()
                 }}
-                className="flex items-center gap-1.5 text-[10px] font-semibold transition-[color,transform] text-muted-foreground/70 hover:text-primary active:scale-95 group/regen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:gap-2.5 sm:text-xs"
                 aria-label="Regenerate answer"
+                className="gap-1.5"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover/regen:rotate-180 transition-transform duration-700">
-                  <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-                </svg>
+                <RefreshCw className="h-3.5 w-3.5" />
                 Regenerate
-              </button>
+              </Button>
             </div>
           </div>
         )
@@ -285,21 +291,21 @@ export function StreamingAnswer({
                 <p className="text-[10px] text-muted-foreground/60 mt-0.5 sm:text-xs">This might be a temporary issue. Please try again.</p>
               </div>
             </div>
-            <motion.button
-              type="button"
-              onClick={() => {
+            <Button
+              variant="secondary"
+              size="sm"
+              fullWidth
+              onPress={() => {
                 completed.current = false
                 lastStartedRequest.current = null
                 setRunCycle((current) => current + 1)
                 startCurrentStream()
               }}
-               className="w-full px-3 py-2 text-[11px] font-medium rounded-full transition-[color,background-color,transform] active:scale-95 bg-foreground/[0.04] text-foreground hover:bg-foreground/[0.06] flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:text-xs sm:gap-2"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              className="gap-1.5"
             >
-              <RefreshCw className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <RefreshCw className="h-3.5 w-3.5" />
               Try Again
-            </motion.button>
+            </Button>
           </motion.div>
         )
 

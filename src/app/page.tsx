@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Surface, Typography } from '@heroui/react'
 import Hero from '../components/home/Hero'
 import SearchBar from '../components/search/SearchBar'
 
 /**
  * Home — server component.
  *
- * Deliberately not `'use client'`: the headline, starter queries and the
- * "how it works" strip ship as static HTML with no hydration cost. Only the
- * search field and the animated hero are client components.
+ * Not `'use client'`: the headline, starter queries and the "how it works"
+ * strip ship as static HTML with no hydration cost. Only the search field and
+ * the animated hero are client components.
+ *
+ * Internal navigation uses next/link (client-side routing) rather than HeroUI
+ * Link, which renders a plain anchor and would trigger full page loads.
  */
 
 export const metadata: Metadata = {
@@ -25,9 +29,18 @@ const STARTERS = [
 ]
 
 const FACTS = [
-  { title: 'Live sources', body: 'SerpAPI, Google CSE, Exa and DuckDuckGo are queried together and de-duplicated.' },
-  { title: 'Grounded answer', body: 'The model answers from the retrieved text only — no open-ended improvisation.' },
-  { title: 'Every claim sourced', body: 'Citations map back to the exact pages the answer was built from.' },
+  {
+    title: 'Live sources',
+    body: 'SerpAPI, Google CSE, Exa and DuckDuckGo are queried together and de-duplicated.',
+  },
+  {
+    title: 'Grounded answer',
+    body: 'The model answers from the retrieved text only — no open-ended improvisation.',
+  },
+  {
+    title: 'Every claim sourced',
+    body: 'Citations map back to the exact pages the answer was built from.',
+  },
 ]
 
 export default function Home() {
@@ -41,11 +54,14 @@ export default function Home() {
           <SearchBar />
         </div>
 
-        {/* Starter queries — real links, so they are crawlable, shareable,
-            and work without JavaScript. (Swap for <PromptSuggestion> once
-            @heroui-pro/react is installed.) */}
-        <section aria-label="Example searches" className="mt-8 w-full max-w-[620px]">
-          <ul className="flex flex-wrap items-center justify-center gap-2">
+        {/* Starter queries — real links, so they are crawlable, shareable and
+            work without JavaScript. Swap for <PromptSuggestion> once
+            @heroui-pro/react is installed. */}
+        <section aria-label="Example searches" className="mt-10 w-full max-w-[620px]">
+          <Typography type="body-xs" color="muted" className="mb-2 px-1">
+            Try asking
+          </Typography>
+          <ul className="flex flex-wrap items-center gap-2">
             {STARTERS.map((query) => (
               <li key={query}>
                 <Link
@@ -59,19 +75,27 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* What you get — three quiet facts, no cards, no decoration */}
-        <section aria-labelledby="how-it-works" className="mt-16 w-full max-w-[620px] sm:mt-20">
-          <h2 id="how-it-works" className="sr-only">
+        {/* What you get — three quiet facts on real surface tokens */}
+        <section aria-labelledby="how-it-works" className="mt-14 w-full max-w-[620px] sm:mt-16">
+          <Typography id="how-it-works" type="h2" className="sr-only">
             How SeekEngine answers
-          </h2>
-          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-separator bg-separator sm:grid-cols-3">
+          </Typography>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {FACTS.map((fact) => (
-              <div key={fact.title} className="bg-background px-4 py-4">
-                <dt className="text-xs font-semibold text-foreground">{fact.title}</dt>
-                <dd className="mt-1 text-[11px] leading-relaxed text-muted">{fact.body}</dd>
-              </div>
+              <Surface
+                key={fact.title}
+                variant="secondary"
+                className="rounded-lg px-4 py-3.5"
+              >
+                <Typography type="body-sm" weight="semibold" className="text-foreground">
+                  {fact.title}
+                </Typography>
+                <Typography type="body-xs" color="muted" className="mt-1 leading-relaxed">
+                  {fact.body}
+                </Typography>
+              </Surface>
             ))}
-          </dl>
+          </div>
         </section>
       </div>
     </main>

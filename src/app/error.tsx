@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { Button } from '@heroui/react'
 
 export default function Error({
   error,
@@ -28,20 +29,12 @@ export default function Error({
           </p>
         </div>
         <div className="flex gap-3 justify-center">
-          <button
-            type="button"
-            onClick={reset}
-            className="px-4 py-2.5 text-sm font-medium rounded-lg bg-foreground text-background hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-          >
+          <Button variant="primary" size="md" onPress={reset}>
             Try again
-          </button>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="px-4 py-2.5 text-sm font-medium rounded-lg border border-border text-foreground hover:bg-foreground/[0.04] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-          >
+          </Button>
+          <Button variant="outline" size="md" onPress={() => window.location.reload()}>
             Reload page
-          </button>
+          </Button>
         </div>
       </div>
     </main>

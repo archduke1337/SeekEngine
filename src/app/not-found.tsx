@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buttonVariants } from '@heroui/styles'
 import BackButton from '../components/shared/BackButton'
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function NotFound() {
       <div className="flex items-center gap-3 mt-2">
         <Link
           href="/"
-          className="px-6 py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-85 transition-[opacity,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+          className={buttonVariants({ variant: 'primary', size: 'md' })}
         >
           Return to Engine
         </Link>

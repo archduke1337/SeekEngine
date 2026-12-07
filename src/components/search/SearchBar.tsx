@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState, useCallback, memo, useMemo } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { SearchField } from '@heroui/react'
+import { Button, SearchField } from '@heroui/react'
 import { Clock } from 'lucide-react'
 import { useSearch } from '../../hooks/useSearch'
 import { useSearchHistory } from '../../hooks/useSearchHistory'
@@ -271,38 +271,40 @@ export default memo(function SearchBar({
               </div>
               {history.slice(0, 8).map((entry) => (
                 <div key={entry.timestamp} className="group relative">
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      submit(entry.query)
-                    }}
-                    className="flex min-h-[44px] w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+                  <Button
+                    variant="ghost"
+                    fullWidth
+                    onPress={() => submit(entry.query)}
+                    className="h-auto justify-start gap-3 rounded-none px-4 py-3 text-sm font-normal"
                   >
                     <Clock className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-                    <span className="flex-1 truncate text-muted">{entry.query}</span>
-                  </button>
+                    <span className="flex-1 truncate text-left text-muted">{entry.query}</span>
+                  </Button>
                   {removingQuery === entry.query ? (
-                    <button
-                      type="button"
+                    <Button
+                      isIconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label={`Remove ${entry.query} from history`}
-                      onClick={() => {
+                      onPress={() => {
                         removeEntry(entry.query)
                         setRemovingQuery(null)
                       }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-danger"
                     >
                       ✕
-                    </button>
+                    </Button>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      isIconOnly
+                      variant="ghost"
+                      size="sm"
                       aria-label={`Remove ${entry.query} from history`}
-                      onClick={() => setRemovingQuery(entry.query)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus group-hover:opacity-100"
+                      onPress={() => setRemovingQuery(entry.query)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       ✕
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}

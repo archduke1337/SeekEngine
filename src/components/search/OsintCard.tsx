@@ -8,6 +8,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
+import { Button, Disclosure } from '@heroui/react'
 
 export interface OsintResult {
   target: string
@@ -103,31 +104,30 @@ export default function OsintCard({ target, type }: OsintCardProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="mt-6 rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] overflow-hidden transition-all duration-300"
+      className="mt-6 overflow-hidden rounded-xl border border-separator bg-surface"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-foreground/[0.04] cursor-pointer hover:bg-foreground/[0.06] rounded-t-xl" onClick={() => setExpanded(!expanded)}>
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-500/20 text-blue-600">
-            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7" />
-            </svg>
-          </div>
-          <span className="text-sm font-semibold text-foreground">{type === 'domain' ? 'Domain Intelligence' : 'IP Intelligence'}</span>
-        </div>
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="flex h-6 w-6 items-center justify-center rounded-full text-foreground/[0.4] hover:text-foreground transition-colors"
-          aria-label={expanded ? 'Collapse OSINT details' : 'Expand OSINT details'}
-        >
-          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-      </div>
-
-      {!expanded ? null : (
-        <div className="px-4 py-3 border-t border-foreground/[0.06]">
+          <Disclosure isExpanded={expanded} onExpandedChange={setExpanded}>
+            <Disclosure.Heading>
+              <Button
+                slot="trigger"
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start gap-2 rounded-t-xl px-4 py-3"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/15 text-accent">
+                  <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7" />
+                  </svg>
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {type === 'domain' ? 'Domain Intelligence' : 'IP Intelligence'}
+                </span>
+                <Disclosure.Indicator className="ml-auto" />
+              </Button>
+            </Disclosure.Heading>
+            <Disclosure.Content>
+              <Disclosure.Body className="border-t border-separator px-4 py-3">
           {loading && (
             <div className="flex flex-col items-center gap-2 py-4 text-center text-foreground/50">
               <div className="flex h-4 w-4 items-center justify-center rounded-full bg-foreground/[0.08] animate-pulse">
@@ -295,8 +295,9 @@ export default function OsintCard({ target, type }: OsintCardProps) {
               )}
             </div>
           )}
-        </div>
-      )}
+              </Disclosure.Body>
+            </Disclosure.Content>
+          </Disclosure>
     </motion.div>
   )
 }

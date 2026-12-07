@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import LivingIcon from '../../components/shared/LivingIcon'
 import ResultsFooter from '../../components/footer/ResultsFooter'
 import OsintCard from '../../components/search/OsintCard'
-import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react'
+import { Button, Input, Label, ToggleButton, ToggleButtonGroup } from '@heroui/react'
 
 // CRITICAL FIX: Add response validation to prevent type errors from API changes
 function validateSearchResponse(data: unknown): SearchResult[] {
@@ -340,13 +340,9 @@ export default function ResultsClient() {
                       The search layer returned nothing for &ldquo;{query}&rdquo;, so there is no source to ground an answer on. Fix the search first — retrying reloads the web results.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setRetryToken(t => t + 1)}
-                    className="rounded-lg bg-foreground px-4 py-2 text-[11px] font-semibold text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:text-xs"
-                  >
+                  <Button variant="primary" size="sm" onPress={() => setRetryToken(t => t + 1)}>
                     Retry search
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <StreamingAnswer
@@ -386,16 +382,15 @@ export default function ResultsClient() {
                         'What are the alternatives?',
                         'How does this compare?',
                       ].map((suggestion) => (
-                        <motion.button
+                        <Button
                           key={suggestion}
-                          type="button"
-                          onClick={() => runFollowUp(suggestion)}
-                          className="px-3 py-1.5 text-[11px] font-medium rounded-full bg-foreground/[0.04] text-muted-foreground hover:text-foreground hover:bg-foreground/[0.07] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:text-xs"
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
+                          variant="tertiary"
+                          size="sm"
+                          onPress={() => runFollowUp(suggestion)}
+                          className="rounded-full"
                         >
                           {suggestion}
-                        </motion.button>
+                        </Button>
                       ))}
                     </div>
                   </motion.div>
@@ -410,14 +405,17 @@ export default function ResultsClient() {
                     animate={{ opacity: 1, height: 'auto' }}
                     className="mt-4 pt-4 border-t border-foreground/5 sm:mt-6 sm:pt-5"
                   >
-                    <label htmlFor="follow-up-question" className="block text-[10px] sm:text-xs font-semibold text-muted-foreground/60 mb-2 sm:text-sm sm:mb-3">
+                    <Label
+                      htmlFor="follow-up-question"
+                      className="mb-2 block text-[10px] font-semibold text-muted-foreground/60 sm:mb-3 sm:text-sm"
+                    >
                       Follow-up question
-                    </label>
+                    </Label>
                     <div className="relative group">
                       <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 group-focus-within:text-primary transition-colors sm:left-4 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                         <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
                       </svg>
-                      <input
+                      <Input
                         ref={followUpInputRef}
                         id="follow-up-question"
                         type="text"
@@ -428,24 +426,23 @@ export default function ResultsClient() {
                           if (e.key === 'Escape') followUpInputRef.current?.blur()
                         }}
                         placeholder="Ask a follow-up…"
-                        className="w-full rounded-lg py-2.5 pl-9 pr-12 text-base sm:text-sm font-medium transition-[color,background-color,box-shadow] outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 bg-accent/5 text-foreground placeholder:text-muted-foreground/40 focus:bg-accent/10 focus:ring-2 focus:ring-foreground/15 group-hover:bg-accent/10 sm:py-3 sm:pl-11 sm:pr-14"
-                        style={{ caretColor: 'var(--accent)' }}
+                        fullWidth
+                        className="py-2.5 pl-9 pr-12 sm:py-3 sm:pl-11 sm:pr-14"
                       />
                       <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1 sm:right-2">
                         <kbd className="hidden sm:inline-flex items-center justify-center px-2 py-1 text-[10px] sm:text-[11px] font-semibold rounded bg-foreground/[0.04] text-muted-foreground/40 bg-muted/30">/</kbd>
-                        <motion.button 
-                          type="button"
-                          onClick={handleFollowUp}
-                          disabled={!followUpQuery.trim()}
+                        <Button
+                          isIconOnly
+                          variant="primary"
+                          size="sm"
+                          onPress={handleFollowUp}
+                          isDisabled={!followUpQuery.trim()}
                           aria-label="Submit follow-up question"
-                          className="p-1.5 rounded-md transition-[color,background-color,filter] disabled:opacity-30 disabled:cursor-not-allowed bg-primary text-primary-foreground hover:brightness-110 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:p-2 sm:rounded-lg sm:shadow-md"
-                          whileHover={{ scale: followUpQuery.trim() ? 1.05 : 1 }}
-                          whileTap={{ scale: followUpQuery.trim() ? 0.95 : 1 }}
                         >
-                          <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                           </svg>
-                        </motion.button>
+                        </Button>
                       </div>
                     </div>
                   </motion.div>
@@ -501,15 +498,9 @@ export default function ResultsClient() {
                   </div>
                   <p className="text-xs text-destructive font-medium mb-1 sm:text-sm">{resultsError}</p>
                   <p className="text-[10px] text-muted-foreground/60 mb-3 sm:text-xs sm:mb-4">Try a different query or check your connection.</p>
-                  <motion.button
-                    type="button"
-                    onClick={() => setRetryToken(t => t + 1)}
-                    className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide rounded-lg bg-destructive/[0.06] text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:text-xs"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
+                  <Button variant="danger-soft" size="sm" onPress={() => setRetryToken(t => t + 1)}>
                     Retry
-                  </motion.button>
+                  </Button>
                 </div>
               ) : results.length > 0 ? (
                   results.map((result, index) => (
@@ -532,15 +523,9 @@ export default function ResultsClient() {
                         Any time
                       </Button>
                     )}
-                    <motion.button
-                      type="button"
-                      onClick={() => setRetryToken(t => t + 1)}
-                      className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-foreground/[0.04] text-muted-foreground hover:text-foreground hover:bg-foreground/[0.07] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 sm:text-[11px]"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
+                    <Button variant="tertiary" size="sm" onPress={() => setRetryToken(t => t + 1)}>
                       Retry
-                    </motion.button>
+                    </Button>
                   </div>
                 </div>
               )}

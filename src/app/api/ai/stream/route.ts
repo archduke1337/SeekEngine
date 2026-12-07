@@ -16,7 +16,7 @@ import { NextRequest } from 'next/server'
 import { createStreamingAnswerResponse } from '@/lib/openrouter'
 import { validateSearchQuery, validateSearchQueryValue, validateTimeRange } from '@/lib/validation'
 import { checkRateLimit, getClientIP, RATE_LIMITS, rateLimitResponse } from '@/lib/rate-limit'
-import { getCachedAnswer, setCachedAnswer, type CachedAnswer } from '@/lib/semantic-cache'
+import { getCachedAnswer, setCachedAnswer, contextFingerprint, type CachedAnswer } from '@/lib/semantic-cache'
 import { logger } from '@/lib/logger'
 import { createErrorResponse, Errors } from '@/lib/errors'
 import { getSearchContext, type SearchContextItem } from '@/lib/search-context'
@@ -49,9 +49,12 @@ function normalizeContext(context: unknown): SearchContextItem[] {
   return context
     .filter((item): item is Record<string, unknown> => typeof item === 'object' && item !== null)
     .map((item) => ({
-      title: typeof item.title === 'string' ? item.title.trim() : '',
-      link: typeof item.link === 'string' ? item.link.trim() : '',
-      snippet: typeof item.snippet === 'string' ? item.snippet.trim() : '',
+      // Bounded on purpose: this payload is attacker-controlled and goes
+      // straight into the system prompt, so caps limit both prompt-injection
+      // surface and token cost.
+      title: typeof item.title === 'string' ? item.title.trim().slice(0, 300) : '',
+      link: typeof item.link === 'string' ? item.link.trim().slice(0, 2048) : '',
+      snippet: typeof item.snippet === 'string' ? item.snippet.trim().slice(0, 1200) : '',
     }))
     .filter((item) => item.title && item.link && item.snippet)
     .slice(0, 10)
@@ -114,8 +117,16 @@ async function parseStreamRequest(request: NextRequest): Promise<ParsedStreamReq
   }
 }
 
-function getStreamCacheTask(timeRange?: TimeRangeCode): string {
-  return timeRange ? `stream:${timeRange}` : 'stream'
+/**
+ * Cache namespace for a stream request.
+ *
+ * A server-grounded answer may be shared across callers. An answer built from
+ * caller-supplied context may not — it is keyed by that context's fingerprint,
+ * so it can only ever be served back to a request with the same sources.
+ */
+function getStreamCacheTask(timeRange?: TimeRangeCode, context?: SearchContextItem[]): string {
+  const base = timeRange ? `stream:${timeRange}` : 'stream'
+  return context ? `${base}:ctx-${contextFingerprint(context)}` : base
 }
 
 async function handleRequest(request: NextRequest) {
@@ -130,7 +141,7 @@ async function handleRequest(request: NextRequest) {
 
   try {
     const { query, timeRange, context, hasProvidedContext } = await parseStreamRequest(request)
-    const cacheTask = getStreamCacheTask(timeRange)
+    const cacheTask = getStreamCacheTask(timeRange, hasProvidedContext ? context : undefined)
     logger.debug('Stream request', {
       query: query.slice(0, 50),
       timeRange,

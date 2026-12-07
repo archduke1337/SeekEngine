@@ -5,6 +5,7 @@ import { getExaResults } from './exa'
 import { getDuckDuckGoResults } from './duckduckgo'
 import { logger } from './logger'
 import { isRedisConfigured, redisKeys, redisTry } from './redis'
+import { sanitizeSearchQuery } from './sanitize'
 
 const SEARCH_CONTEXT_TTL_MS = 15_000
 const MAX_SEARCH_CACHE_ENTRIES = 100
@@ -24,7 +25,7 @@ interface SearchContextCacheEntry {
 }
 
 const resultCache = new Map<string, SearchContextCacheEntry>()
-const inflightRequests = new Map<string, Promise<SearchContextResult>>()
+const inflightRequests = new Map<string, Promise<Omit<SearchContextResult, 'cached'>>>()
 
 function normalizeQuery(query: string): string {
   return query.trim().toLowerCase().replace(/\s+/g, ' ')
@@ -119,24 +120,29 @@ function normalizeDuckDuckGoResults(
 
 async function loadSearchContext(
   query: string,
-  timeRange?: TimeRangeCode,
-  signal?: AbortSignal
+  timeRange?: TimeRangeCode
 ): Promise<Omit<SearchContextResult, 'cached'>> {
   const rangeConfig = timeRange ? TIME_RANGES[timeRange] : undefined
+
+  // Sanitize once, here, so every caller fans out with identical text.
+  // /api/search used to sanitize before calling in while /api/ai/stream did
+  // not, which produced two different cache keys for the same user query and
+  // duplicated the whole provider fan-out.
+  const providerQuery = sanitizeSearchQuery(query) || query
 
   // Parallel fan-out: every configured provider is queried on each search,
   // never sequentially. Exa leads the merged order — it is the primary
   // OSINT grounding path (neural retrieval, freshness-oriented) — with
   // SerpAPI, Google CSE and the keyless DuckDuckGo scrape folded in behind.
   const [serp, google, exa, ddg] = await Promise.all([
-    getSerpResults(query, rangeConfig?.tbs, signal)
+    getSerpResults(providerQuery, rangeConfig?.tbs)
       .then(normalizeSerpResults)
       .then(dedupeResults)
       .then(
         (results: SearchResult[]) => ({ results }),
         (error: unknown) => ({ error }),
       ),
-    getWebSearchResults(query, 1, rangeConfig?.dateRestrict, signal)
+    getWebSearchResults(providerQuery, 1, rangeConfig?.dateRestrict)
       .then(normalizeGoogleResults)
       .then(dedupeResults)
       .then(
@@ -144,14 +150,14 @@ async function loadSearchContext(
         (error: unknown) => ({ error }),
       ),
     // Exa works without a time filter; its retrieval is neural, not index-based
-    getExaResults(query, signal)
+    getExaResults(providerQuery)
       .then(normalizeExaResults)
       .then(dedupeResults)
       .then(
         (results: SearchResult[]) => ({ results }),
         (error: unknown) => ({ error }),
       ),
-    getDuckDuckGoResults(query, signal)
+    getDuckDuckGoResults(providerQuery)
       .then(normalizeDuckDuckGoResults)
       .then(dedupeResults)
       .then(
@@ -159,12 +165,6 @@ async function loadSearchContext(
         (error: unknown) => ({ error }),
       ),
   ])
-
-  if (signal?.aborted) {
-    throw signal.reason instanceof Error
-      ? signal.reason
-      : new DOMException('The operation was aborted.', 'AbortError')
-  }
 
   const outcomes = [exa, serp, google, ddg] as const
   const counts = {
@@ -225,6 +225,32 @@ async function loadSearchContext(
   return { results: merged, provider: 'merged' }
 }
 
+function abortError(signal?: AbortSignal): Error {
+  if (signal?.reason instanceof Error) return signal.reason
+  return new DOMException('The operation was aborted.', 'AbortError')
+}
+
+/** Reject as soon as the caller's signal aborts, without cancelling the shared work. */
+function raceWithAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise
+  if (signal.aborted) return Promise.reject(abortError(signal))
+
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(abortError(signal))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
+}
+
 export async function getSearchContext(
   query: string,
   timeRange?: TimeRangeCode,
@@ -247,13 +273,17 @@ export async function getSearchContext(
     }
   }
 
-  const inflight = inflightRequests.get(cacheKey)
-  if (inflight) {
-    return inflight
-  }
-
-  const request = loadSearchContext(query, timeRange, signal)
-    .then((value) => {
+  // The shared in-flight request deliberately carries NO caller's AbortSignal.
+  // Previously the first caller's signal was baked into the promise every other
+  // caller awaited, so one visitor navigating away aborted the search for every
+  // concurrent user who had asked the same thing. Each caller now races the
+  // shared work against its own signal instead.
+  const existing = inflightRequests.get(cacheKey)
+  let request: Promise<Omit<SearchContextResult, 'cached'>>
+  if (existing) {
+    request = existing
+  } else {
+    request = loadSearchContext(query, timeRange).then((value) => {
       if (isRedisConfigured()) {
         void redisTry('ctx set', async (r) => {
           await r.set(redisKeys.searchContext(cacheKey), value, { ex: Math.floor(SEARCH_CONTEXT_TTL_MS / 1000) })
@@ -265,12 +295,20 @@ export async function getSearchContext(
           expiresAt: Date.now() + SEARCH_CONTEXT_TTL_MS,
         })
       }
-      return { ...value, cached: false }
-    })
-    .finally(() => {
-      inflightRequests.delete(cacheKey)
+      return value
     })
 
-  inflightRequests.set(cacheKey, request)
-  return request
+    const shared = request
+    inflightRequests.set(cacheKey, shared)
+    void shared
+      .catch(() => undefined)
+      .finally(() => {
+        if (inflightRequests.get(cacheKey) === shared) {
+          inflightRequests.delete(cacheKey)
+        }
+      })
+  }
+
+  const value = await raceWithAbort(request, signal)
+  return { ...value, cached: false }
 }

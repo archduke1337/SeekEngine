@@ -14,20 +14,20 @@ import '../globals.css'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-app-sans',
   display: 'swap',
 })
 
 const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
   weight: ['400'],
-  variable: '--font-display',
+  variable: '--font-app-display',
   display: 'swap',
 })
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-app-mono',
   display: 'swap',
 })
 

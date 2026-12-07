@@ -54,6 +54,32 @@ export function generateCacheKey(query: string, task?: string): string {
   return `${taskPrefix}${normalized}`
 }
 
+/**
+ * Stable, non-cryptographic fingerprint of a grounding set.
+ *
+ * Answers are only reusable against the sources they were built from. When a
+ * caller supplies its own context (POST /api/ai/stream accepts one), the cache
+ * key must include this fingerprint — otherwise one request could store an
+ * answer for a query and every later request for the same query would be served
+ * it, regardless of which sources it actually has. That is cache poisoning.
+ */
+export function contextFingerprint(items: Array<{ link: string }> = []): string {
+  if (items.length === 0) return 'none'
+
+  let hash = 0x811c9dc5 // FNV-1a 32-bit offset basis
+  for (const item of items) {
+    const value = item.link || ''
+    for (let i = 0; i < value.length; i++) {
+      hash ^= value.charCodeAt(i)
+      hash = Math.imul(hash, 0x01000193)
+    }
+    hash ^= 0x2f // '/' separator, so [a,b] and [ab] differ
+    hash = Math.imul(hash, 0x01000193)
+  }
+
+  return `${items.length}x${(hash >>> 0).toString(36)}`
+}
+
 export async function getCachedAnswer(query: string, task?: string): Promise<CachedAnswer | null> {
   const key = generateCacheKey(query, task)
   if (isRedisConfigured()) {

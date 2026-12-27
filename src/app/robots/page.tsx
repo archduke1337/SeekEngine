@@ -45,11 +45,10 @@ const sections = [
 <pre className="overflow-x-auto rounded-xl bg-foreground/[0.04] p-4 font-mono text-[11px] leading-relaxed text-foreground/80">User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /_next/
 Sitemap: https://seekengine.vercel.app/sitemap.xml</pre>
 <ul className="list-disc space-y-1 pl-5">
-  <li><strong>Allowed:</strong> everything public (<code>/</code>, <code>/about</code>, <code>/results</code>, <code>/docs</code>, etc.)</li>
-  <li><strong>Disallowed:</strong> internal API routes (<code>/api/*</code>) and Next.js internals (<code>/_next/*</code>)</li>
+  <li><strong>Allowed:</strong> everything public (<code>/</code>, <code>/about</code>, <code>/docs</code>, etc.). Search URLs may be crawled to discover their <code>noindex</code> directive.</li>
+  <li><strong>Disallowed:</strong> internal application endpoints (<code>/api/*</code>)</li>
 </ul>
 `
   },
@@ -58,7 +57,7 @@ Sitemap: https://seekengine.vercel.app/sitemap.xml</pre>
     title: 'Meta robots tags',
     summary: 'Per-page indexing and following instructions served in HTML head.',
     content: `
-<p>Every page declares its own crawl behavior through <code>&lt;meta name="robots"&gt;</code>:</p>
+<p>Indexable pages can declare their crawl behavior through <code>&lt;meta name="robots"&gt;</code>:</p>
 <pre className="overflow-x-auto rounded-xl bg-foreground/[0.04] p-4 font-mono text-[11px] leading-relaxed text-foreground/80">&lt;meta name="robots" content="index, follow, 'max-snippet':-1, 'max-image-preview':large" /&gt;</pre>
 <ul className="list-disc space-y-1 pl-5">
   <li><code>index</code>. the page may appear in search results</li>

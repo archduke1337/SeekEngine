@@ -70,20 +70,12 @@ const sections = [
       <td className="py-2">Homepage with search bar</td>
     </tr>
     <tr className="border-b border-foreground/[0.04]">
-      <td className="py-2 font-mono text-[11px]">/results</td>
-      <td className="py-2">Search results with AI synthesis and web sources</td>
-    </tr>
-    <tr className="border-b border-foreground/[0.04]">
       <td className="py-2 font-mono text-[11px]">/about</td>
       <td className="py-2">How it works / about</td>
     </tr>
     <tr className="border-b border-foreground/[0.04]">
       <td className="py-2 font-mono text-[11px]">/docs</td>
       <td className="py-2">Documentation and self-hosting guide</td>
-    </tr>
-    <tr className="border-b border-foreground/[0.04]">
-      <td className="py-2 font-mono text-[11px]">/api</td>
-      <td className="py-2">API reference</td>
     </tr>
     <tr className="border-b border-foreground/[0.04]">
       <td className="py-2 font-mono text-[11px]">/developer</td>
@@ -119,52 +111,12 @@ const sections = [
   `
   },
   {
-    id: 'api',
-    title: 'API endpoints',
-    summary: 'Programmatic access to search and answer generation.',
-    content: `
-  <div className="overflow-x-auto">
-    <table className="overflow-x-auto w-full text-left border-collapse mb-4 text-[13px] sm:text-sm">
-      <thead>
-        <tr className="sticky top-0 z-10 border-b border-foreground/[0.08] bg-background">
-          <th className="pb-2 text-foreground/40 font-medium text-[11px] uppercase tracking-wide">Endpoint</th>
-          <th className="pb-2 text-foreground/40 font-medium text-[11px] uppercase tracking-wide">Method</th>
-          <th className="pb-2 text-foreground/40 font-medium text-[11px] uppercase tracking-wide">Purpose</th>
-        </tr>
-      </thead>
-  <tbody>
-    <tr className="border-b border-foreground/[0.04]">
-      <td className="py-2 font-mono text-[11px]">/api/search</td>
-      <td className="py-2">GET</td>
-      <td className="py-2">Merged web search results</td>
-    </tr>
-    <tr className="border-b border-foreground/[0.04]">
-      <td className="py-2 font-mono text-[11px]">/api/ai/stream</td>
-      <td className="py-2">POST</td>
-      <td className="py-2">Streamed grounded answer (SSE)</td>
-    </tr>
-    <tr className="border-b border-foreground/[0.04]">
-      <td className="py-2 font-mono text-[11px]">/api/ai/suggest</td>
-      <td className="py-2">GET</td>
-      <td className="py-2">Query suggestions</td>
-    </tr>
-    <tr className="border-b border-foreground/[0.04]">
-      <td className="py-2 font-mono text-[11px]">/api/ai/cache/stats</td>
-      <td className="py-2">GET</td>
-      <td className="py-2">Cache telemetry (Bearer-auth)</td>
-    </tr>
-  </tbody>
-</table>
-  </div>
-  `
-  },
-  {
     id: 'crawl',
     title: 'Crawl control',
     summary: 'robots.txt and sitemap for crawlers.',
     content: `
 <ul className="list-disc space-y-1 pl-5">
-  <li><code>/robots.txt</code>. crawler rules; allows public pages, disallows <code>/api/</code> and <code>/_next/</code></li>
+  <li><code>/robots.txt</code>. crawler rules; allows public pages, disallows <code>/api/</code>. Search results carry <code>noindex</code></li>
   <li><code>/sitemap.xml</code>. XML sitemap of all public pages</li>
   <li><code>/robots</code>. HTML documentation of crawler control</li>
 </ul>

@@ -4,19 +4,9 @@ import { Surface, Typography } from '@heroui/react'
 import Hero from '../components/home/Hero'
 import SearchBar from '../components/search/SearchBar'
 
-/**
- * Home — server component.
- *
- * Not `'use client'`: the headline, starter queries and the "how it works"
- * strip ship as static HTML with no hydration cost. Only the search field and
- * the animated hero are client components.
- *
- * Internal navigation uses next/link (client-side routing) rather than HeroUI
- * Link, which renders a plain anchor and would trigger full page loads.
- */
-
 export const metadata: Metadata = {
-  title: 'SeekEngine | Sync of Human Intent',
+  title: 'SeekEngine | Web Search with Sources',
+  alternates: { canonical: '/' },
   description:
     'A research prototype for AI-assisted web search. Read answers and open the retrieved sources alongside them.',
 }
@@ -46,11 +36,11 @@ const FACTS = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-background text-foreground transition-colors duration-700">
-      <div className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col items-center justify-center px-5 pb-20 sm:px-6 sm:pb-24">
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-5 pb-16 pt-24 sm:px-6 sm:pb-24 sm:pt-32">
         <Hero />
 
         {/* Search */}
-        <div className="mt-6 w-full max-w-[620px] animate-fade-in-up animate-delay-100 sm:mt-8">
+        <div className="mt-6 w-full max-w-[620px] sm:mt-8">
           <SearchBar />
         </div>
 
@@ -66,7 +56,7 @@ export default function Home() {
               <li key={query}>
                 <Link
                   href={`/results?q=${encodeURIComponent(query)}`}
-                  className="inline-flex items-center rounded-full border border-separator bg-surface px-3 py-1.5 text-xs text-muted transition-colors hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="inline-flex items-center min-h-11 rounded-full border border-separator bg-surface px-3 py-2 text-sm text-muted transition-colors hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {query}
                 </Link>
@@ -77,7 +67,7 @@ export default function Home() {
 
         {/* What you get — three quiet facts on real surface tokens */}
         <section aria-labelledby="how-it-works" className="mt-14 w-full max-w-[620px] sm:mt-16">
-          <Typography id="how-it-works" type="h2" className="sr-only">
+          <Typography id="how-it-works" type="h2" className="mb-3 text-base font-semibold">
             How SeekEngine answers
           </Typography>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -96,6 +86,7 @@ export default function Home() {
               </Surface>
             ))}
           </div>
+          <a href="https://archduke.is-a.dev/research/seekengine" className="mt-4 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Read the research paper</a>
         </section>
       </div>
     </main>

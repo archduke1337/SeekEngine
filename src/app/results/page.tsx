@@ -4,7 +4,9 @@ import ResultsClient from './ResultsClient'
 
 export const metadata: Metadata = {
   title: 'Search Results | SeekEngine',
-  description: 'AI-powered search results with synthesized answers and web sources.',
+  description: 'Search results with an answer and supporting links.',
+  alternates: { canonical: null },
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
 }
 
 export default function ResultsPage() {
@@ -18,10 +20,10 @@ export default function ResultsPage() {
 function ResultsFallback() {
   return (
     <main className="min-h-screen bg-background pt-20">
-      <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+      <div className="max-w-4xl mx-auto px-4 py-8 space-y-8" role="status" aria-label="Loading search results">
         <div className="space-y-4">
           <div className="h-6 w-48 rounded bg-foreground/[0.04]" />
-          <div className="h-4 w-64 rounded bg-foreground/[0.04]" />
+          <div className="h-4 w-full max-w-64 rounded bg-foreground/[0.04]" />
         </div>
         <div className="space-y-4">
           {Array.from({ length: 4 }).map((_, index) => (

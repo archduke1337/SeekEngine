@@ -80,7 +80,6 @@ export default function ResultsFooter() {
               { label: 'Home', href: '/' },
               { label: 'About', href: '/about' },
               { label: 'Docs', href: '/docs' },
-              { label: 'API', href: '/api' },
               { label: 'Developer', href: '/developer' },
               { label: 'Terms', href: '/tos' },
               { label: 'Privacy', href: '/privacy' },

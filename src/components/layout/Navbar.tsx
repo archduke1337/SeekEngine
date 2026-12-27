@@ -124,7 +124,6 @@ export default function Navbar() {
     { label: 'Engine',    href: '/' },
     { label: 'About',     href: '/about' },
     { label: 'Docs',      href: '/docs' },
-    { label: 'API',       href: '/api' },
     { label: 'Developer', href: '/developer' },
   ], [])
 

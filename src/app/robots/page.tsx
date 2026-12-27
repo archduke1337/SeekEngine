@@ -45,11 +45,10 @@ const sections = [
 <pre className="overflow-x-auto rounded-xl bg-foreground/[0.04] p-4 font-mono text-[11px] leading-relaxed text-foreground/80">User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /_next/
 Sitemap: https://seekengine.vercel.app/sitemap.xml</pre>
 <ul className="list-disc space-y-1 pl-5">
-  <li><strong>Allowed:</strong> everything public (<code>/</code>, <code>/about</code>, <code>/results</code>, <code>/docs</code>, etc.)</li>
-  <li><strong>Disallowed:</strong> internal API routes (<code>/api/*</code>) and Next.js internals (<code>/_next/*</code>)</li>
+  <li><strong>Allowed:</strong> everything public (<code>/</code>, <code>/about</code>, <code>/docs</code>, etc.). Search URLs may be crawled to discover their <code>noindex</code> directive.</li>
+  <li><strong>Disallowed:</strong> internal application endpoints (<code>/api/*</code>)</li>
 </ul>
 `
   },
@@ -58,7 +57,7 @@ Sitemap: https://seekengine.vercel.app/sitemap.xml</pre>
     title: 'Meta robots tags',
     summary: 'Per-page indexing and following instructions served in HTML head.',
     content: `
-<p>Every page declares its own crawl behavior through <code>&lt;meta name="robots"&gt;</code>:</p>
+<p>Indexable pages can declare their crawl behavior through <code>&lt;meta name="robots"&gt;</code>:</p>
 <pre className="overflow-x-auto rounded-xl bg-foreground/[0.04] p-4 font-mono text-[11px] leading-relaxed text-foreground/80">&lt;meta name="robots" content="index, follow, 'max-snippet':-1, 'max-image-preview':large" /&gt;</pre>
 <ul className="list-disc space-y-1 pl-5">
   <li><code>index</code>. the page may appear in search results</li>
@@ -72,15 +71,13 @@ Sitemap: https://seekengine.vercel.app/sitemap.xml</pre>
   {
     id: 'sitemap',
     title: 'Sitemap',
-    summary: 'The XML sitemap lists every public page for search engine discovery.',
+    summary: 'The XML sitemap lists stable pages intended for indexing.',
     content: `
-<p><code>/sitemap.xml</code> is generated at build time and registered in <code>/robots.txt</code>. It covers:</p>
+<p><code>/sitemap.xml</code> is generated at build time and registered in <code>/robots.txt</code>. It covers the following pages. Individual search results are excluded and carry a <code>noindex</code> directive.</p>
 <ul className="list-disc space-y-1 pl-5">
   <li><code>/</code>. homepage</li>
-  <li><code>/results</code>. search results page</li>
   <li><code>/about</code>. about / how it works</li>
   <li><code>/docs</code>. documentation</li>
-  <li><code>/api</code>. API reference</li>
   <li><code>/developer</code>. developer information</li>
   <li><code>/legal</code>. legal index</li>
   <li><code>/compliance</code>. data &amp; compliance</li>

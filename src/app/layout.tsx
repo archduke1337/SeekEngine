@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from 'next/font/google'
 import Navbar from '../components/layout/Navbar'
 import Providers from '../components/layout/Providers'
-import PageTransition from '../components/layout/PageTransition'
-import LenisProvider from '../components/layout/LenisProvider'
 import ErrorBoundary from '../components/layout/ErrorBoundary'
 import KeyboardShortcuts from '../components/layout/KeyboardShortcuts'
 import { Analytics } from '@vercel/analytics/react'
@@ -32,18 +30,14 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'SeekEngine | Sync of Human Intent',
+  title: 'SeekEngine | Web Search with Sources',
   description:
-    'SeekEngine is an high-fidelity industrial AI search platform. Beyond traditional indexing, we operate at the intersection of neural resonance and raw mechanical speed.',
-  keywords: ['AI Search', 'Neural Indexing', 'SeekEngine', 'RAG Intelligence', 'Industrial AI', 'Search Architecture', 'Future Search', 'Machine Learning Search'],
+    'An open-source research prototype for web search and LLM grounding. Inspect the retrieved sources alongside the answer.',
   authors: [{ name: 'SeekEngine Team', url: SITE_URL }],
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
-    title: 'SeekEngine | Sync of Human Intent',
-    description: 'The future of discovery is not a list of links. It is a sensed synthesis of human intent.',
+    title: 'SeekEngine | Web Search with Sources',
+    description: 'Search the web and inspect the sources behind a model-assisted answer.',
     url: SITE_URL,
     siteName: 'SeekEngine',
     images: [
@@ -51,7 +45,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'SeekEngine - Industrial Intelligence Interface',
+        alt: 'SeekEngine project artwork',
       },
     ],
     type: 'website',
@@ -59,12 +53,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SeekEngine | Sync of Human Intent',
-    description: 'High-fidelity AI search for the next generation of discovery.',
+    title: 'SeekEngine | Web Search with Sources',
+    description: 'A research prototype for web search and LLM grounding.',
     creator: '@archduke1337',
     images: ['/og-image.png'],
   },
-  verification: {},
   icons: {
     icon: [
       { url: '/logo.png', type: 'image/png' },
@@ -118,7 +111,7 @@ export default function RootLayout({
                 "target": `${SITE_URL}/results?q={search_term_string}`,
                 "query-input": "required name=search_term_string"
               },
-              "description": "High-fidelity industrial AI search platform.",
+              "description": "Open-source research prototype for web search and LLM grounding.",
               "publisher": {
                 "@type": "Organization",
                 "name": "SeekEngine",
@@ -160,14 +153,10 @@ export default function RootLayout({
               Skip to content
             </a>
             <Navbar />
-            <LenisProvider>
-              <PageTransition>
-                <div id="main-content" className="flex-1" tabIndex={-1}>
-                   {children}
-                </div>
-                <ConditionalFooter />
-              </PageTransition>
-            </LenisProvider>
+            <div id="main-content" className="flex-1" tabIndex={-1}>
+               {children}
+            </div>
+            <ConditionalFooter />
             <KeyboardShortcuts />
           </ErrorBoundary>
         </Providers>

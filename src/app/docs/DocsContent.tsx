@@ -22,13 +22,13 @@ export default function DocsContent() {
       lastUpdated="2026-11-05"
       toc={TOC}
     >
-      <LegalSection id="how-it-works" index={0} total={TOC.length} tone="neutral" title="How it works" summary="Fan-out, merge, stream. no sequential fallbacks.">
+      <LegalSection id="how-it-works" index={0} total={TOC.length} tone="neutral" title="How it works" summary="Parallel retrieval, then answer streaming with provider fallback.">
         <p>SeekEngine is not one wrapper around one API. Every search fans out in <strong>parallel</strong> against SerpAPI, Google Custom Search, Exa (neural, primary for fresh OSINT-style retrieval) and a keyless DuckDuckGo scrape. Results are merged, deduplicated by link, and capped at 12 grounding results.</p>
         <p>The browser includes retrieved excerpts in the model request. OpenRouter can fall back to Ollama Cloud and then to a local list of linked excerpts if no answer text has been emitted. After streaming starts, a provider failure can leave a partial answer.</p>
         <p>Search results are cached for 15 seconds, semantic answers for 30 minutes, suggestions for 10 minutes. Caches live in a shared Redis when configured; otherwise each instance falls back to in-memory, which is fine for a single instance and misleading for a fleet.</p>
       </LegalSection>
 
-      <LegalSection id="quickstart" index={1} total={TOC.length} tone="neutral" title="Quickstart" summary="Five minutes, one API key, zero accounts.">
+      <LegalSection id="quickstart" index={1} total={TOC.length} tone="neutral" title="Quickstart" summary="Local setup with your own provider credentials.">
         <pre className="overflow-x-auto rounded-xl bg-foreground/[0.04] p-4 font-mono text-[11px] leading-relaxed text-foreground/80">{`git clone https://github.com/archduke1337/SeekEngine.git
 cd SeekEngine
 npm install
@@ -80,7 +80,7 @@ npm run dev`}</pre>
 
       <LegalSection id="project-layout" index={4} total={TOC.length} tone="neutral" title="Project layout" summary="Where everything lives.">
         <ul className="list-disc space-y-1 pl-5 font-mono text-[12px]">
-          <li>src/app. routes: /, /results, /about, /privacy, /tos, /docs, /api, /developer, /compliance, /legal</li>
+          <li>src/app. routes: /, /results, /about, /privacy, /tos, /docs, /developer, /compliance, /legal</li>
           <li>src/app/api. edge routes: search, ai/stream, ai/suggest, ai/cache/stats, cron/redis-warm</li>
           <li>src/components. search UI, layout, footer, shared bits, ui primitives</li>
           <li>src/lib. search fan-out, semantic cache, rate limiting, redis, fallback synthesis</li>

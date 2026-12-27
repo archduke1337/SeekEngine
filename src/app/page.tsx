@@ -18,7 +18,7 @@ import SearchBar from '../components/search/SearchBar'
 export const metadata: Metadata = {
   title: 'SeekEngine | Sync of Human Intent',
   description:
-    'Ask a question, read a grounded answer, and check every source it was built from. AI search with an auditable trail.',
+    'A research prototype for AI-assisted web search. Read answers and open the retrieved sources alongside them.',
 }
 
 const STARTERS = [
@@ -31,15 +31,15 @@ const STARTERS = [
 const FACTS = [
   {
     title: 'Live sources',
-    body: 'SerpAPI, Google CSE, Exa and DuckDuckGo are queried together and de-duplicated.',
+    body: 'Configured search providers run in parallel. Results are merged by URL.',
   },
   {
     title: 'Grounded answer',
-    body: 'The model answers from the retrieved text only — no open-ended improvisation.',
+    body: 'The browser passes retrieved excerpts to the answer model.',
   },
   {
-    title: 'Every claim sourced',
-    body: 'Citations map back to the exact pages the answer was built from.',
+    title: 'Source links',
+    body: 'Open the retrieved pages to check whether they support a claim.',
   },
 ]
 

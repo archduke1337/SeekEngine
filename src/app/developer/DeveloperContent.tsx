@@ -19,13 +19,13 @@ export default function DeveloperContent() {
       badge="Developer"
       badgeMeta="Open source, MIT"
       title="Developer"
-      intro="SeekEngine is a solo, open-source research project. There is no company behind it. the codebase is the product, the documentation is the marketing, and the audit you need to do on this project is reading the code."
+      intro="SeekEngine is an open-source research prototype for comparing web retrieval, model answers and source attribution."
       lastUpdated="2026-11-05"
       toc={TOC}
     >
-      <LegalSection id="the-project" index={0} total={TOC.length} tone="neutral" title="The project" summary="An answer engine that shows its work, built to be read.">
-        <p>SeekEngine exists to test one thesis: a model that never saw your question, answering from a frozen snapshot of someone else’s index, is the floor. not the ceiling. The interesting question is what happens around the model: fan-out retrieval, strict grounding, honest fallbacks, visible provenance.</p>
-        <p>It is maintained by one person. <a className="underline underline-offset-2 decoration-foreground/20 hover:decoration-foreground/60 focus-visible:decoration-foreground/60" href="https://github.com/archduke1337" target="_blank" rel="noopener noreferrer">archduke1337</a>. Originally developed by <a className="underline underline-offset-2 decoration-foreground/20 hover:decoration-foreground/60 focus-visible:decoration-foreground/60" href="https://github.com/archduke1337" target="_blank" rel="noopener noreferrer">archduke1337</a>, now maintained by <a className="underline underline-offset-2 decoration-foreground/20 hover:decoration-foreground/60 focus-visible:decoration-foreground/60" href="https://github.com/Aviox8" target="_blank" rel="noopener noreferrer">Aviox8</a>. Bug reports are welcome; roadmaps are deliberately not published, because the project follows curiosity, not sprints.</p>
+      <LegalSection id="the-project" index={0} total={TOC.length} tone="neutral" title="The project" summary="An implementation for studying how answers use retrieved sources.">
+        <p>The prototype brings several search providers together, streams answers when a model is available and keeps the search results visible. The <a className="underline underline-offset-2" href="https://archduke.is-a.dev/research/seekengine">research paper</a> documents its design, evaluation and limitations.</p>
+        <p>Originally developed by <a className="underline underline-offset-2" href="https://github.com/archduke1337">archduke1337</a>. Maintained by <a className="underline underline-offset-2" href="https://github.com/Aviox8">Aviox8</a>.</p>
       </LegalSection>
 
       <LegalSection
@@ -34,22 +34,9 @@ export default function DeveloperContent() {
         total={TOC.length}
         tone="neutral"
         title="Developers"
-        summary="SeekEngine is built and maintained by developers who believe search should show its work."
+        summary="Project profile and links."
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 items-start">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <Image
-              src="/aditya.png"
-              alt="Aditya — Developer"
-              width={160}
-              height={160}
-              className="w-32 h-32 rounded-full object-cover border border-foreground/[0.08] shadow-lg"
-            />
-            <div>
-              <p className="font-semibold text-foreground">Aditya</p>
-              <p className="text-xs text-foreground/50">Developer</p>
-            </div>
-          </div>
+        <div className="flex justify-center">
           <div className="flex flex-col items-center gap-3 text-center">
             <Image
               src="/gaurav.png"
@@ -77,7 +64,7 @@ export default function DeveloperContent() {
           <li><strong>Tailwind CSS</strong> + design tokens; <strong>Framer Motion</strong> for motion (gated on reduced-motion)</li>
           <li><strong>Upstash-compatible Redis</strong> (REST) for shared semantic caches and rate limiting; in-memory fallback</li>
           <li><strong>OpenRouter, Ollama Cloud, Exa, SerpAPI, Google CSE, DuckDuckGo</strong>. all swappable providers</li>
-          <li><strong>Vitest</strong>. 105 tests; typecheck and tests are the merge gates, always</li>
+          <li><strong>Vitest</strong> for automated checks</li>
           <li><strong>Vercel</strong>. hosting, Analytics (aggregate only) and Speed Insights</li>
         </ul>
         <p>The design system is deliberately constrained: monochrome, edgeless floating surfaces, ambient shadows, Instrument Serif for display type, one accent for nothing. Constraints age better than palettes.</p>

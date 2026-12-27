@@ -12,7 +12,7 @@ const TOC = [
 ]
 
 const STREAM_EVENTS = [
-  ['thinking', 'The pipeline is grounded and the model is being brought up.'],
+  ['thinking', 'The stream is preparing the answer and any available source context.'],
   ['sources', 'The grounding set, as title, url, favicon. emitted once, early.'],
   ['model_selected', 'Which model answered (model, modelHuman, tier).'],
   ['cache_hit', 'A cached answer was replayed; latency 0.'],
@@ -57,11 +57,11 @@ export default function ApiContent() {
         <p>Results come from the parallel fan-out described in the docs: SerpAPI, Google CSE, Exa and DuckDuckGo are queried concurrently, merged with deduplication and capped at 12. The endpoint answers with whatever survived.</p>
       </LegalSection>
 
-      <LegalSection id="stream" index={2} total={TOC.length} tone="neutral" title="POST /api/ai/stream" summary="Streams the grounded answer as server-sent events. 20 requests per minute per IP.">
+      <LegalSection id="stream" index={2} total={TOC.length} tone="neutral" title="POST /api/ai/stream" summary="Streams an answer or local fallback as server-sent events. 20 requests per minute per IP.">
         <pre className="overflow-x-auto rounded-xl bg-foreground/[0.04] p-4 font-mono text-[11px] leading-relaxed text-foreground/80">{`curl -N -X POST "https://your-deployment.example.com/api/ai/stream" \\
   -H "Content-Type: application/json" \\
   -d '{"q":"why is the sky blue"}'`}</pre>
-        <p>Body: <code>q</code> (required), optional <code>time</code> (same codes as search), optional <code>context</code>. an array of <code>{'{ title, link, snippet }'}</code>. When <code>context</code> is present it is used as the grounding set instead of searching again; that is how the results page streams against the results you are already reading.</p>
+        <p>Body: <code>q</code> (required), optional <code>time</code> (same codes as search), optional <code>context</code>. an array of <code>{'{ title, link, snippet }'}</code>. When <code>context</code> is present it is used as the grounding set instead of searching again; the browser uses it to pass the results shown on the page. The API can continue without grounding if supplied or retrieved context is empty.</p>
         <p>Response is <code>text/event-stream</code>. Each event is one line: <code>data: {'{ … }'}</code>. Event types, in the order they usually appear:</p>
         <ul className="space-y-1.5 pl-0">
           {STREAM_EVENTS.map(([type, desc]) => (
@@ -104,7 +104,7 @@ export default function ApiContent() {
           <li><code>TIMEOUT</code>. an upstream call exceeded its budget. 504.</li>
         <li><code>INTERNAL_ERROR</code>. everything else; retry once, then report.</li>
         </ul>
-        <p>Maintained by <a href="https://github.com/Aviox8" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">Aviox8</a>, originally developed by <a href="https://github.com/archduke1337" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">archduke1337</a>.</p>
+        <p>Originally developed by <a href="https://github.com/archduke1337" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">archduke1337</a>.</p>
       </LegalSection>
     </LegalPageShell>
   )

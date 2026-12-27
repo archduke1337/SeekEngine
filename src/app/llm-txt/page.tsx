@@ -41,12 +41,13 @@ const sections = [
     title: 'About SeekEngine',
     summary: 'MIT-licensed AI search engine research project.',
     content: `
-<p>SeekEngine is an open source AI search engine research project. It fans out queries across multiple search providers in parallel, merges and deduplicates results, and synthesizes grounded answers with citations. all while keeping every source one click away.</p>
+<p>SeekEngine is an open-source research prototype for web search and LLM grounding. It merges results and supplies excerpts to the answer stream. Open the sources to check whether they support a claim.</p>
 <ul className="list-disc space-y-1 pl-5">
   <li>License: MIT</li>
   <li>Homepage: <code>https://seekengine.vercel.app</code></li>
   <li>Source: <code>https://github.com/archduke1337/SeekEngine</code></li>
-  <li>Maintainer: <a href="https://github.com/Aviox8" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">Aviox8</a> (originally developed by <a href="https://github.com/archduke1337" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">archduke1337</a>)</li>
+  <li>Originally developed by <a href="https://github.com/archduke1337" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">archduke1337</a></li>
+  <li><a href="https://archduke.is-a.dev/research/seekengine">Research paper on web search grounding</a></li>
 </ul>
 `
   },

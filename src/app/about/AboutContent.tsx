@@ -12,7 +12,7 @@ const features = [
       </svg>
     ),
     title: 'Grounded synthesis',
-    desc: 'Every answer is built on retrieved sources, not the model\'s training data. If the web has nothing usable, the system tells you — it does not invent.',
+    desc: 'The results page waits for retrieved excerpts before requesting a model answer. If retrieval provides nothing, it shows the search failure.',
   },
   {
     icon: (
@@ -21,7 +21,7 @@ const features = [
       </svg>
     ),
     title: 'Visible sources',
-    desc: 'Sources sit beside the answer, ranked and deduplicated. Click any one. Verify any claim. The interface treats citation as a first-class feature, not a footnote.',
+    desc: 'Sources sit beside the answer so readers can open the original pages and check individual claims.',
   },
   {
     icon: (
@@ -37,7 +37,7 @@ const features = [
 const researchPhases = [
   {
     title: 'Grounding the problem',
-    desc: 'Every language model ships as a sealed container — trained on a frozen snapshot of the public web, with no native connection to anything new. The first experiment was to study exactly where this shows up. The conclusion was uncomfortable: a model that answers without retrieval is not broken, it is doing exactly what it was trained to do. The fix has to be structural, not parametric.',
+    desc: 'The prototype asks whether adding web excerpts can help a model answer questions about recent or unfamiliar facts.',
   },
   {
     title: 'Retrieval as fan-out',
@@ -45,11 +45,11 @@ const researchPhases = [
   },
   {
     title: 'Parallel orchestration',
-    desc: 'Search and inference are run in parallel. While the retriever fans out queries against the web, the language model is held in a waiting state, accumulating context rather than hallucinating. When both finish, results are fused: ranked sources, deduplicated text, normalized timestamps — and only then handed to the model for synthesis. Truth is not produced by either node alone. It is produced by their coordination.',
+    desc: 'Search providers run in parallel. The browser waits for the merged results before requesting an answer, then keeps the sources visible while text streams.',
   },
   {
     title: 'Grounding as protocol',
-    desc: 'Grounded answers are not the same as verified answers, and we do not pretend they are. Before anything is generated, the system retrieves from the live web and constrains the model to write from that context: no context, no claim. Every cited URL is real and clickable, and every claim carries the passage it came from. What we do not do yet is post-hoc checking of the synthesis itself. The answer inherits whatever the sources say, and it says so honestly.',
+    desc: 'The model sees numbered titles and excerpts. The interface links to the retrieved pages, but the prototype does not check that each claim follows from its citation.',
   },
   {
     title: 'Security and the adversarial surface',
@@ -61,18 +61,18 @@ const researchPhases = [
   },
   {
     title: 'Partial failures and silent errors',
-    desc: 'Real systems do not fail loudly. They fail quietly. Retrieval returns no useful results. The model finishes first and waits. A network blip drops one of ten sources. A query times out and the user sees a partial answer. SeekEngine is designed around the assumption that partial failure is the default state, and the interface is built to make silent degradation visible rather than paper over it.',
+    desc: 'If a model fails before streaming, the system can try a second provider or show linked excerpts. A failure after text begins can leave a partial answer.',
   },
   {
     title: 'What the system taught us',
-    desc: 'After building and operating the system end to end, the most useful finding is conceptual. Hallucination is not a model problem; it is a coordination problem. Retrieval costs time, and time is the price of grounding. Truth, in a system like this, is not binary. It is distributed across sources, freshness, verification, and the synthesis step. A research prototype is the only honest way to find this out. Specs and benchmarks hide it.',
+    desc: 'This implementation traces which evidence was available to the model. Measuring its effect on unsupported claims would require a fixed model, questions and source passages.',
   },
 ]
 
 const architecture = [
   { label: 'Framework', value: 'Next.js 16 · React 19 · App Router' },
-  { label: 'Retrieval', value: 'Google Custom Search JSON API' },
-  { label: 'Inference', value: 'OpenRouter (model-agnostic)' },
+  { label: 'Retrieval', value: 'Parallel retrieval from Exa, SerpAPI, Google CSE and DuckDuckGo' },
+  { label: 'Inference', value: 'OpenRouter, Ollama Cloud and linked excerpts as fallback' },
   { label: 'Streaming', value: 'Server-Sent Events, end-to-end' },
   { label: 'State', value: 'React Server Components + minimal client state' },
   { label: 'Hosting', value: 'Vercel Edge (public demo)' },
@@ -81,9 +81,9 @@ const architecture = [
 
 const limitations = [
   { name: 'English-language focus', detail: 'Multilingual queries work but retrieval quality degrades outside English-language sources.' },
-  { name: 'Verification latency', detail: 'Adds ~300 ms to total response time. A deliberate cost of grounding.' },
+  { name: 'Retrieval latency', detail: 'The browser waits for the result set before requesting an answer. End-to-end latency varies by provider.' },
   { name: 'Rate limits', detail: 'Bounded by Google CSE (100/day) and OpenRouter (provider-dependent). The public demo may throttle under load.' },
-  { name: 'No formal accuracy benchmarks', detail: 'Built as a research artifact, not a leaderboard entry. Qualitative evaluation only.' },
+  { name: 'No formal accuracy benchmarks', detail: 'The paper reports a local fallback benchmark. A controlled hallucination-rate comparison remains open.' },
   { name: 'Adversarial inputs', detail: 'Prompt-injection in retrieved content is filtered but not eliminated. Treat the answer as a starting point.' },
   { name: 'No user accounts', detail: 'Search history is stored locally in your browser. There is no cross-device sync.' },
 ]
@@ -196,7 +196,7 @@ export default function AboutContent() {
               Large language models are, at their core, sealed text generators. They have no native access to the live web, no built-in concept of a source, and no reliable way to tell the difference between a fact it has seen in training and a fact it is inventing on the fly. When they fail, the failure is silent and confident. The industry calls this hallucination.
             </p>
             <p>
-              SeekEngine treats hallucination as a coordination problem, not a model problem. A model with no ground truth and no constraint is not broken; it is doing exactly what it was trained to do. The fix is structural: a system around the model that enforces what it can say, where it can say it from, and when it has to admit it does not know.
+              Web retrieval gives a model evidence it can use. The excerpts may be incomplete, and the model can still misread them. SeekEngine keeps the pages within reach so readers can check a claim themselves.
             </p>
           </div>
         </motion.section>
@@ -339,10 +339,6 @@ export default function AboutContent() {
                   <span className="font-medium text-foreground">archduke1337</span>
                 </p>
                 <p className="text-sm">
-                  <span className="text-foreground/45">Maintained by:</span>{' '}
-                  <span className="font-medium text-foreground">Aviox8</span>
-                </p>
-                <p className="text-sm">
                   <a
                     href="https://github.com/archduke1337/SeekEngine"
                     className="text-foreground/65 hover:text-foreground focus-visible:text-foreground underline underline-offset-4 decoration-foreground/15 hover:decoration-foreground/30 transition-colors font-medium"
@@ -364,8 +360,8 @@ export default function AboutContent() {
                 <Link href="https://github.com/archduke1337/SeekEngine/actions" target="_blank" className="text-foreground/55 hover:text-foreground focus-visible:text-foreground transition-colors">
                   CI/CD →
                 </Link>
-                <Link href="https://github.com/Aviox8" target="_blank" className="text-foreground/55 hover:text-foreground focus-visible:text-foreground transition-colors">
-                  Maintainer →
+                <Link href="https://archduke.is-a.dev/research/seekengine" className="text-foreground/55 hover:text-foreground focus-visible:text-foreground transition-colors">
+                  Research paper →
                 </Link>
                 <Link href="/tos" className="text-foreground/55 hover:text-foreground focus-visible:text-foreground transition-colors">
                   Terms →

@@ -24,7 +24,7 @@ export default function DocsContent() {
     >
       <LegalSection id="how-it-works" index={0} total={TOC.length} tone="neutral" title="How it works" summary="Fan-out, merge, stream. no sequential fallbacks.">
         <p>SeekEngine is not one wrapper around one API. Every search fans out in <strong>parallel</strong> against SerpAPI, Google Custom Search, Exa (neural, primary for fresh OSINT-style retrieval) and a keyless DuckDuckGo scrape. Results are merged, deduplicated by link, and capped at 12 grounding results.</p>
-        <p>That grounding set is the <em>only</em> context the answer pipeline may use. The model streams from OpenRouter (default <code>openrouter/free</code>); if it fails before emitting a token, Ollama Cloud takes over (default <code>beam:cloud</code>); if every LLM is down, a deterministic local synthesis writes a citation-linked answer from the raw search context. Mid-stream failures keep the partial answer. providers never swap mid-answer.</p>
+        <p>The browser includes retrieved excerpts in the model request. OpenRouter can fall back to Ollama Cloud and then to a local list of linked excerpts if no answer text has been emitted. After streaming starts, a provider failure can leave a partial answer.</p>
         <p>Search results are cached for 15 seconds, semantic answers for 30 minutes, suggestions for 10 minutes. Caches live in a shared Redis when configured; otherwise each instance falls back to in-memory, which is fine for a single instance and misleading for a fleet.</p>
       </LegalSection>
 
@@ -96,8 +96,8 @@ npm run dev`}</pre>
         <p><strong>429 responses.</strong> Rate limits are per IP: 30/min for search, 20/min for the answer stream, 60/min for suggestions. Check <code>Retry-After</code>.</p>
         <p><strong>/api/ai/cache/stats returns 401.</strong> The Bearer token must match <code>CACHE_STATS_SECRET</code> (or <code>ADMIN_SECRET</code>). A mismatched or absent secret returns 500 <code>SERVER_MISCONFIGURED</code>, not 401. check the server logs first.</p>
         <p><strong>Layerbase keeps sleeping.</strong> The warm workflow must be on the default branch to run on schedule, and <code>APP_URL</code> + <code>CRON_SECRET</code> must be set as repository secrets (<code>CRON_SECRET</code> must match the Vercel <code>CRON_SECRET</code>). Manual trigger: Actions → Keep Redis warm → Run workflow; expect <code>HTTP 200</code> with a warm-check JSON payload.</p>
-        <p><strong>Answers arrive when they should not.</strong> They cannot: the answer stream only starts after the grounding set is ready, and if retrieval fails or returns nothing, no answer is generated at all.</p>
-        <p>Maintained by <a href="https://github.com/Aviox8" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">Aviox8</a>, originally developed by <a href="https://github.com/archduke1337" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">archduke1337</a>.</p>
+        <p><strong>Answers arrive when they should not.</strong> The results page waits for retrieval and blocks generation when no sources are returned. Direct API callers can still reach a model without excerpts.</p>
+        <p>Originally developed by <a href="https://github.com/archduke1337" className="underline underline-offset-2 hover:text-foreground focus-visible:text-foreground" target="_blank" rel="noopener noreferrer">archduke1337</a>.</p>
       </LegalSection>
     </LegalPageShell>
   )

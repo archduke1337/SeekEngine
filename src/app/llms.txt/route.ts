@@ -10,12 +10,12 @@ export async function GET() {
 ## Open source AI search engine research project
 
 ### Summary
-SeekEngine is an MIT-licensed AI search engine research project. It fans out queries across multiple search providers in parallel, merges and deduplicates results, and synthesizes grounded answers with citations — all while keeping every source one click away.
+SeekEngine is an MIT-licensed research prototype for web search and LLM grounding. It combines results from multiple providers and passes retrieved excerpts to the answer model when available. Citation support is not automatically verified.
 
 License: MIT
 Homepage: https://seekengine.vercel.app
 Source: https://github.com/archduke1337/SeekEngine
-Maintainer: https://archduke.is-a.dev
+Research paper: https://archduke.is-a.dev/research/seekengine
 
 ### Pages
 - / - Homepage with search
@@ -33,7 +33,7 @@ Maintainer: https://archduke.is-a.dev
 
 ### API
 - GET /api/search?q=... - Merged web search results (30 req/min per IP)
-- POST /api/ai/stream - Streamed grounded answer via SSE (20 req/min per IP)
+- POST /api/ai/stream - Streamed answer or local fallback via SSE (20 req/min per IP)
 - GET /api/ai/suggest?q=... - Query suggestions (60 req/min per IP)
 - GET /api/ai/cache/stats - Cache telemetry, Bearer-auth (10 req/min per IP)
 

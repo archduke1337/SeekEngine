@@ -25,7 +25,7 @@ export default function DeveloperContent() {
     >
       <LegalSection id="the-project" index={0} total={TOC.length} tone="neutral" title="The project" summary="An implementation for studying how answers use retrieved sources.">
         <p>The prototype brings several search providers together, streams answers when a model is available and keeps the search results visible. The <a className="underline underline-offset-2" href="https://archduke.is-a.dev/research/seekengine">research paper</a> documents its design, evaluation and limitations.</p>
-        <p>Originally developed by <a className="underline underline-offset-2" href="https://github.com/archduke1337">archduke1337</a>. Maintained by <a className="underline underline-offset-2" href="https://github.com/Aviox8">Aviox8</a>.</p>
+        <p>Originally developed by <a className="underline underline-offset-2" href="https://github.com/archduke1337">archduke1337</a>.</p>
       </LegalSection>
 
       <LegalSection
